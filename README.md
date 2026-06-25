@@ -1,16 +1,22 @@
-# React + Vite
+# Expense Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Приложение для учёта личных доходов и расходов.
 
-Currently, two official plugins are available:
+Проект позволяет добавлять финансовые операции, отслеживать текущий баланс и просматривать статистику по доходам и расходам. Все данные сохраняются в браузере и остаются доступными после перезагрузки страницы.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Возможности
 
-## React Compiler
+- Добавление доходов и расходов
+- Указание категории для каждой операции
+- Автоматический подсчёт общего баланса
+- Отдельный подсчёт доходов и расходов
+- Фильтрация операций по категориям
+- Сортировка операций по сумме
+- Удаление операций
+- Автоматическое сохранение данных
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Как работает
 
-## Expanding the Oxlint configuration
+Пользователь создаёт финансовые операции, указывая название, сумму, тип операции и категорию. На основе списка операций приложение автоматически рассчитывает общую статистику и отображает текущее финансовое состояние.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Доходы и расходы хранятся в общем списке операций, что позволяет быстро анализировать движение средств и контролировать баланс.
