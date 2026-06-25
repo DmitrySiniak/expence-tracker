@@ -1,171 +1,133 @@
-import { useEffect, useState } from "react"
+import { useState, useEffect } from "react";
 
-import CardForm from "./components/CardForm"
-import CardsTable from "./components/CardsTable"
-import StudyMode from "./components/StudyMode"
+import TransactionForm from "./components/TransactionForm";
+import TransactionList from "./components/TransactionList";
+
 
 function App() {
-  const [deck, setDeck] = useState(
-    JSON.parse(localStorage.getItem("flashcards-deck")) || []
-  )
+  const [transactions, setTransactions] = useState(
+    JSON.parse(localStorage.getItem("transactions")) || []
+  );
 
-  const [frontInput, setFrontInput] = useState("")
-  const [backInput, setBackInput] = useState("")
-
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [showFront, setShowFront] = useState(true)
-
-  const [mode, setMode] = useState("all")
+  const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("none");
 
   useEffect(() => {
     localStorage.setItem(
-      "flashcards-deck",
-      JSON.stringify(deck)
-    )
-  }, [deck])
+      "transactions",
+      JSON.stringify(transactions)
+    );
+  }, [transactions]);
 
-  const addCard = () => {
-    if (!frontInput || !backInput) {
-      alert("Заполните оба поля")
-      return
-    }
-
-    const card = {
-      id: Date.now(),
-      front: frontInput,
-      back: backInput,
-      learned: false
-    }
-
-    setDeck([...deck, card])
-
-    setFrontInput("")
-    setBackInput("")
+  function addTransaction(transaction) {
+    setTransactions(prev => [
+      ...prev,
+      {
+        ...transaction,
+        id: Date.now()
+      }
+    ]);
   }
 
-  const deleteCard = (id) => {
-    setDeck(
-      deck.filter((card) => card.id !== id)
-    )
+  function deleteTransaction(id) {
+    setTransactions(
+      transactions.filter(item => item.id !== id)
+    );
   }
 
-  const editCard = (id) => {
-    const card = deck.find(
-      (card) => card.id === id
-    )
+  let filteredTransactions = [...transactions];
 
-    setFrontInput(card.front)
-    setBackInput(card.back)
-
-    deleteCard(id)
+  if (filter !== "all") {
+    filteredTransactions = filteredTransactions.filter(
+      item => item.category === filter
+    );
   }
 
-  const toggleLearned = (id) => {
-    setDeck(
-      deck.map((card) =>
-        card.id === id
-          ? {
-              ...card,
-              learned: !card.learned
-            }
-          : card
-      )
-    )
+  if (sort === "asc") {
+    filteredTransactions.sort(
+      (a, b) => a.amount - b.amount
+    );
   }
 
-  const getStudyDeck = () => {
-    if (mode === "unlearned") {
-      return deck.filter(
-        (card) => !card.learned
-      )
-    }
-
-    return deck
+  if (sort === "desc") {
+    filteredTransactions.sort(
+      (a, b) => b.amount - a.amount
+    );
   }
 
-  const flipCard = () => {
-    if (getStudyDeck().length === 0) return
+  const income = transactions
+    .filter(item => item.type === "income")
+    .reduce((sum, item) => sum + item.amount, 0);
 
-    setShowFront(!showFront)
-  }
+  const expense = transactions
+    .filter(item => item.type === "expense")
+    .reduce((sum, item) => sum + item.amount, 0);
 
-  const nextCard = () => {
-    const studyDeck = getStudyDeck()
-
-    if (studyDeck.length === 0) return
-
-    let newIndex = currentIndex + 1
-
-    if (newIndex >= studyDeck.length) {
-      newIndex = 0
-    }
-
-    setCurrentIndex(newIndex)
-    setShowFront(true)
-  }
-
-  const prevCard = () => {
-    const studyDeck = getStudyDeck()
-
-    if (studyDeck.length === 0) return
-
-    let newIndex = currentIndex - 1
-
-    if (newIndex < 0) {
-      newIndex = studyDeck.length - 1
-    }
-
-    setCurrentIndex(newIndex)
-    setShowFront(true)
-  }
-
-  const shuffleCards = () => {
-    const shuffled = [...deck].sort(
-      () => Math.random() - 0.5
-    )
-
-    setDeck(shuffled)
-    setCurrentIndex(0)
-    setShowFront(true)
-  }
-
-  const studyDeck = getStudyDeck()
-
-  const currentCard =
-    studyDeck[currentIndex]
+  const balance = income - expense;
 
   return (
-    <>
-      <h1>Карточки (Flashcards)</h1>
+    <div className="container">
+      <h1>Expense Tracker</h1>
 
-      <CardForm
-        frontInput={frontInput}
-        backInput={backInput}
-        setFrontInput={setFrontInput}
-        setBackInput={setBackInput}
-        addCard={addCard}
+      <div className="stats">
+        <div>
+          <h3>Баланс</h3>
+          <p>{balance}$</p>
+        </div>
+
+        <div>
+          <h3>Доходы</h3>
+          <p>{income}$</p>
+        </div>
+
+        <div>
+          <h3>Расходы</h3>
+          <p>{expense}$</p>
+        </div>
+      </div>
+
+      <TransactionForm
+        addTransaction={addTransaction}
       />
 
-      <CardsTable
-        deck={deck}
-        toggleLearned={toggleLearned}
-        editCard={editCard}
-        deleteCard={deleteCard}
-      />
+      <div className="filters">
+        <select
+          value={filter}
+          onChange={e => setFilter(e.target.value)}
+        >
+          <option value="all">Все категории</option>
+          <option value="Food">Еда</option>
+          <option value="Transport">Транспорт</option>
+          <option value="Entertainment">
+            Развлечения
+          </option>
+          <option value="Salary">Зарплата</option>
+        </select>
 
-      <StudyMode
-        mode={mode}
-        setMode={setMode}
-        setCurrentIndex={setCurrentIndex}
-        currentCard={currentCard}
-        showFront={showFront}
-        shuffleCards={shuffleCards}
-        prevCard={prevCard}
-        nextCard={nextCard}
-        flipCard={flipCard}
+        <select
+          value={sort}
+          onChange={e => setSort(e.target.value)}
+        >
+          <option value="none">
+            Без сортировки
+          </option>
+
+          <option value="asc">
+            По возрастанию
+          </option>
+
+          <option value="desc">
+            По убыванию
+          </option>
+        </select>
+      </div>
+
+      <TransactionList
+        transactions={filteredTransactions}
+        deleteTransaction={deleteTransaction}
       />
-    </>
-  )
+    </div>
+  );
 }
 
-export default App
+export default App;
